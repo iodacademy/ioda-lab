@@ -1,0 +1,467 @@
+{
+  "$keterangan": "Sumber tunggal kepemilikan folder Ioda Lab. CODEOWNERS dibuat dari file ini dengan `node scripts/generate-codeowners.mjs`. Aturan dengan path terpanjang yang cocok yang berlaku. File yang tidak cocok dengan aturan mana pun milik pemilik bawaan.",
+  "admin": "rama",
+  "pemilikBawaan": "rama",
+  "labelIzin": "izin-lintas-folder",
+  "people": {
+    "rama": {
+      "nama": "Rama (Rohmat Ramadhan)",
+      "github": "GANTI_USERNAME_RAMA"
+    },
+    "ilma": {
+      "nama": "Ilma Navila",
+      "github": "ilmanvl"
+    },
+    "selvi": {
+      "nama": "Selvi Ijayanti",
+      "github": "GANTI_USERNAME_SELVI"
+    },
+    "febriana": {
+      "nama": "Febriana Susilowati",
+      "github": "GANTI_USERNAME_FEBRIANA"
+    },
+    "vanya": {
+      "nama": "Vanya Intan Amabel Adelia",
+      "github": "GANTI_USERNAME_VANYA"
+    },
+    "jihan": {
+      "nama": "Jihan Kusumawardhani",
+      "github": "GANTI_USERNAME_JIHAN"
+    }
+  },
+  "simulators": [
+    {
+      "folder": "legal-contract",
+      "nama": "Legal Contract",
+      "pemilik": "ilma",
+      "awalanTabel": "legal_",
+      "academy": "Academy of Legal and Law",
+      "picLD": "Uum"
+    },
+    {
+      "folder": "ldd",
+      "nama": "Legal Due Diligence Data Room",
+      "pemilik": "ilma",
+      "awalanTabel": "ldd_",
+      "academy": "Academy of Legal and Law",
+      "picLD": "Uum"
+    },
+    {
+      "folder": "oss-perizinan",
+      "nama": "OSS Perizinan",
+      "pemilik": "ilma",
+      "awalanTabel": "oss_",
+      "academy": "Academy of Legal and Law",
+      "picLD": "Uum"
+    },
+    {
+      "folder": "ppic",
+      "nama": "PPIC dan Demand Planning",
+      "pemilik": "febriana",
+      "awalanTabel": "ppic_",
+      "academy": "Academy of Supply Chain and Operations",
+      "picLD": "Uum, Rizal"
+    },
+    {
+      "folder": "procure-to-pay",
+      "nama": "Procure-to-Pay",
+      "pemilik": "febriana",
+      "awalanTabel": "p2p_",
+      "academy": "Academy of Supply Chain and Operations",
+      "picLD": "Uum, Rizal"
+    },
+    {
+      "folder": "warehouse",
+      "nama": "Warehouse Stock Accuracy dan Cycle Count",
+      "pemilik": "jihan",
+      "awalanTabel": "wh_",
+      "academy": "Academy of Supply Chain and Operations",
+      "picLD": "Uum, Rizal"
+    },
+    {
+      "folder": "payroll",
+      "nama": "Payroll, BPJS, dan PPh 21 TER",
+      "pemilik": "selvi",
+      "awalanTabel": "payroll_",
+      "academy": "Academy of Human Capital Development",
+      "picLD": "Rizal"
+    },
+    {
+      "folder": "talent-mapping",
+      "nama": "Talent Mapping dan Learning Development",
+      "pemilik": "selvi",
+      "awalanTabel": "talent_",
+      "academy": "Academy of Human Capital Development",
+      "picLD": "Rizal"
+    },
+    {
+      "folder": "hris-sandbox",
+      "nama": "HRIS Practice Sandbox",
+      "pemilik": "selvi",
+      "awalanTabel": "hrisbox_",
+      "academy": "Academy of Human Capital Development",
+      "picLD": "Rizal"
+    },
+    {
+      "folder": "quality-regulatory",
+      "nama": "Quality and Regulatory",
+      "pemilik": "vanya",
+      "awalanTabel": "qr_",
+      "academy": "Academy of Quality and Regulatory",
+      "picLD": "Uum"
+    },
+    {
+      "folder": "dokumen-hse",
+      "nama": "Dokumen HSE",
+      "pemilik": "vanya",
+      "awalanTabel": "hse_",
+      "academy": "Academy of HSE",
+      "picLD": "Zulfa/Ghea"
+    }
+  ],
+  "migrasi": {
+    "folder": "supabase/migrations/",
+    "polaNama": "<14 digit waktu>_<awalan>_<keterangan>.sql",
+    "awalanBersama": {
+      "shared_": "ilma"
+    }
+  },
+  "rules": [
+    {
+      "path": "AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "CLAUDE.md",
+      "owner": "rama"
+    },
+    {
+      "path": "ownership.json",
+      "owner": "rama"
+    },
+    {
+      "path": ".github/",
+      "owner": "rama"
+    },
+    {
+      "path": "scripts/",
+      "owner": "rama"
+    },
+    {
+      "path": "docs/",
+      "owner": "rama"
+    },
+    {
+      "path": "shared/AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "shared/CLAUDE.md",
+      "owner": "rama"
+    },
+    {
+      "path": "shared/",
+      "owner": "ilma"
+    },
+    {
+      "path": "app/",
+      "owner": "ilma"
+    },
+    {
+      "path": "public/",
+      "owner": "ilma"
+    },
+    {
+      "path": "package.json",
+      "owner": "ilma"
+    },
+    {
+      "path": "package-lock.json",
+      "owner": "ilma"
+    },
+    {
+      "path": "next.config.ts",
+      "owner": "ilma"
+    },
+    {
+      "path": "next.config.mjs",
+      "owner": "ilma"
+    },
+    {
+      "path": "tsconfig.json",
+      "owner": "ilma"
+    },
+    {
+      "path": "next-env.d.ts",
+      "owner": "ilma"
+    },
+    {
+      "path": "open-next.config.ts",
+      "owner": "ilma"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "owner": "ilma"
+    },
+    {
+      "path": "wrangler.toml",
+      "owner": "ilma"
+    },
+    {
+      "path": "cloudflare-env.d.ts",
+      "owner": "ilma"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "owner": "ilma"
+    },
+    {
+      "path": "postcss.config.mjs",
+      "owner": "ilma"
+    },
+    {
+      "path": "middleware.ts",
+      "owner": "ilma"
+    },
+    {
+      "path": ".gitignore",
+      "owner": "ilma"
+    },
+    {
+      "path": ".env.example",
+      "owner": "ilma"
+    },
+    {
+      "path": "README.md",
+      "owner": "ilma"
+    },
+    {
+      "path": "supabase/config.toml",
+      "owner": "ilma"
+    },
+    {
+      "path": "supabase/seed.sql",
+      "owner": "ilma"
+    },
+    {
+      "path": "app/legal-contract/",
+      "owner": "ilma"
+    },
+    {
+      "path": "app/admin/legal-contract/",
+      "owner": "ilma"
+    },
+    {
+      "path": "simulators/legal-contract/",
+      "owner": "ilma"
+    },
+    {
+      "path": "simulators/legal-contract/AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "simulators/legal-contract/CLAUDE.md",
+      "owner": "rama"
+    },
+    {
+      "path": "app/ldd/",
+      "owner": "ilma"
+    },
+    {
+      "path": "app/admin/ldd/",
+      "owner": "ilma"
+    },
+    {
+      "path": "simulators/ldd/",
+      "owner": "ilma"
+    },
+    {
+      "path": "simulators/ldd/AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "simulators/ldd/CLAUDE.md",
+      "owner": "rama"
+    },
+    {
+      "path": "app/oss-perizinan/",
+      "owner": "ilma"
+    },
+    {
+      "path": "app/admin/oss-perizinan/",
+      "owner": "ilma"
+    },
+    {
+      "path": "simulators/oss-perizinan/",
+      "owner": "ilma"
+    },
+    {
+      "path": "simulators/oss-perizinan/AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "simulators/oss-perizinan/CLAUDE.md",
+      "owner": "rama"
+    },
+    {
+      "path": "app/ppic/",
+      "owner": "febriana"
+    },
+    {
+      "path": "app/admin/ppic/",
+      "owner": "febriana"
+    },
+    {
+      "path": "simulators/ppic/",
+      "owner": "febriana"
+    },
+    {
+      "path": "simulators/ppic/AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "simulators/ppic/CLAUDE.md",
+      "owner": "rama"
+    },
+    {
+      "path": "app/procure-to-pay/",
+      "owner": "febriana"
+    },
+    {
+      "path": "app/admin/procure-to-pay/",
+      "owner": "febriana"
+    },
+    {
+      "path": "simulators/procure-to-pay/",
+      "owner": "febriana"
+    },
+    {
+      "path": "simulators/procure-to-pay/AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "simulators/procure-to-pay/CLAUDE.md",
+      "owner": "rama"
+    },
+    {
+      "path": "app/warehouse/",
+      "owner": "jihan"
+    },
+    {
+      "path": "app/admin/warehouse/",
+      "owner": "jihan"
+    },
+    {
+      "path": "simulators/warehouse/",
+      "owner": "jihan"
+    },
+    {
+      "path": "simulators/warehouse/AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "simulators/warehouse/CLAUDE.md",
+      "owner": "rama"
+    },
+    {
+      "path": "app/payroll/",
+      "owner": "selvi"
+    },
+    {
+      "path": "app/admin/payroll/",
+      "owner": "selvi"
+    },
+    {
+      "path": "simulators/payroll/",
+      "owner": "selvi"
+    },
+    {
+      "path": "simulators/payroll/AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "simulators/payroll/CLAUDE.md",
+      "owner": "rama"
+    },
+    {
+      "path": "app/talent-mapping/",
+      "owner": "selvi"
+    },
+    {
+      "path": "app/admin/talent-mapping/",
+      "owner": "selvi"
+    },
+    {
+      "path": "simulators/talent-mapping/",
+      "owner": "selvi"
+    },
+    {
+      "path": "simulators/talent-mapping/AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "simulators/talent-mapping/CLAUDE.md",
+      "owner": "rama"
+    },
+    {
+      "path": "app/hris-sandbox/",
+      "owner": "selvi"
+    },
+    {
+      "path": "app/admin/hris-sandbox/",
+      "owner": "selvi"
+    },
+    {
+      "path": "simulators/hris-sandbox/",
+      "owner": "selvi"
+    },
+    {
+      "path": "simulators/hris-sandbox/AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "simulators/hris-sandbox/CLAUDE.md",
+      "owner": "rama"
+    },
+    {
+      "path": "app/quality-regulatory/",
+      "owner": "vanya"
+    },
+    {
+      "path": "app/admin/quality-regulatory/",
+      "owner": "vanya"
+    },
+    {
+      "path": "simulators/quality-regulatory/",
+      "owner": "vanya"
+    },
+    {
+      "path": "simulators/quality-regulatory/AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "simulators/quality-regulatory/CLAUDE.md",
+      "owner": "rama"
+    },
+    {
+      "path": "app/dokumen-hse/",
+      "owner": "vanya"
+    },
+    {
+      "path": "app/admin/dokumen-hse/",
+      "owner": "vanya"
+    },
+    {
+      "path": "simulators/dokumen-hse/",
+      "owner": "vanya"
+    },
+    {
+      "path": "simulators/dokumen-hse/AGENTS.md",
+      "owner": "rama"
+    },
+    {
+      "path": "simulators/dokumen-hse/CLAUDE.md",
+      "owner": "rama"
+    }
+  ]
+}

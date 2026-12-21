@@ -1,0 +1,104 @@
+# Dibuat otomatis dari ownership.json dengan `node scripts/generate-codeowners.mjs`.
+# Jangan diubah langsung. Ubah ownership.json, lalu jalankan skripnya.
+# Baris yang lebih bawah menang. Rama ikut tercantum di setiap baris sebagai peninjau akhir.
+
+* @GANTI_USERNAME_RAMA
+/app/ @ilmanvl @GANTI_USERNAME_RAMA
+/docs/ @GANTI_USERNAME_RAMA
+/public/ @ilmanvl @GANTI_USERNAME_RAMA
+/shared/ @ilmanvl @GANTI_USERNAME_RAMA
+/.github/ @GANTI_USERNAME_RAMA
+/app/ldd/ @ilmanvl @GANTI_USERNAME_RAMA
+/scripts/ @GANTI_USERNAME_RAMA
+/AGENTS.md @GANTI_USERNAME_RAMA
+/app/ppic/ @GANTI_USERNAME_FEBRIANA @GANTI_USERNAME_RAMA
+/CLAUDE.md @GANTI_USERNAME_RAMA
+/README.md @ilmanvl @GANTI_USERNAME_RAMA
+/.gitignore @ilmanvl @GANTI_USERNAME_RAMA
+/.env.example @ilmanvl @GANTI_USERNAME_RAMA
+/app/payroll/ @GANTI_USERNAME_SELVI @GANTI_USERNAME_RAMA
+/package.json @ilmanvl @GANTI_USERNAME_RAMA
+/middleware.ts @ilmanvl @GANTI_USERNAME_RAMA
+/next-env.d.ts @ilmanvl @GANTI_USERNAME_RAMA
+/tsconfig.json @ilmanvl @GANTI_USERNAME_RAMA
+/wrangler.toml @ilmanvl @GANTI_USERNAME_RAMA
+/app/admin/ldd/ @ilmanvl @GANTI_USERNAME_RAMA
+/app/warehouse/ @GANTI_USERNAME_JIHAN @GANTI_USERNAME_RAMA
+/next.config.ts @ilmanvl @GANTI_USERNAME_RAMA
+/ownership.json @GANTI_USERNAME_RAMA
+/wrangler.jsonc @ilmanvl @GANTI_USERNAME_RAMA
+/app/admin/ppic/ @GANTI_USERNAME_FEBRIANA @GANTI_USERNAME_RAMA
+/next.config.mjs @ilmanvl @GANTI_USERNAME_RAMA
+/simulators/ldd/ @ilmanvl @GANTI_USERNAME_RAMA
+/app/dokumen-hse/ @GANTI_USERNAME_VANYA @GANTI_USERNAME_RAMA
+/shared/AGENTS.md @GANTI_USERNAME_RAMA
+/shared/CLAUDE.md @GANTI_USERNAME_RAMA
+/simulators/ppic/ @GANTI_USERNAME_FEBRIANA @GANTI_USERNAME_RAMA
+/app/hris-sandbox/ @GANTI_USERNAME_SELVI @GANTI_USERNAME_RAMA
+/eslint.config.mjs @ilmanvl @GANTI_USERNAME_RAMA
+/package-lock.json @ilmanvl @GANTI_USERNAME_RAMA
+/supabase/seed.sql @ilmanvl @GANTI_USERNAME_RAMA
+/app/admin/payroll/ @GANTI_USERNAME_SELVI @GANTI_USERNAME_RAMA
+/app/oss-perizinan/ @ilmanvl @GANTI_USERNAME_RAMA
+/postcss.config.mjs @ilmanvl @GANTI_USERNAME_RAMA
+/app/legal-contract/ @ilmanvl @GANTI_USERNAME_RAMA
+/app/procure-to-pay/ @GANTI_USERNAME_FEBRIANA @GANTI_USERNAME_RAMA
+/app/talent-mapping/ @GANTI_USERNAME_SELVI @GANTI_USERNAME_RAMA
+/cloudflare-env.d.ts @ilmanvl @GANTI_USERNAME_RAMA
+/open-next.config.ts @ilmanvl @GANTI_USERNAME_RAMA
+/simulators/payroll/ @GANTI_USERNAME_SELVI @GANTI_USERNAME_RAMA
+/app/admin/warehouse/ @GANTI_USERNAME_JIHAN @GANTI_USERNAME_RAMA
+/supabase/config.toml @ilmanvl @GANTI_USERNAME_RAMA
+/simulators/warehouse/ @GANTI_USERNAME_JIHAN @GANTI_USERNAME_RAMA
+/app/admin/dokumen-hse/ @GANTI_USERNAME_VANYA @GANTI_USERNAME_RAMA
+/app/admin/hris-sandbox/ @GANTI_USERNAME_SELVI @GANTI_USERNAME_RAMA
+/app/quality-regulatory/ @GANTI_USERNAME_VANYA @GANTI_USERNAME_RAMA
+/simulators/dokumen-hse/ @GANTI_USERNAME_VANYA @GANTI_USERNAME_RAMA
+/app/admin/oss-perizinan/ @ilmanvl @GANTI_USERNAME_RAMA
+/simulators/hris-sandbox/ @GANTI_USERNAME_SELVI @GANTI_USERNAME_RAMA
+/simulators/ldd/AGENTS.md @GANTI_USERNAME_RAMA
+/simulators/ldd/CLAUDE.md @GANTI_USERNAME_RAMA
+/app/admin/legal-contract/ @ilmanvl @GANTI_USERNAME_RAMA
+/app/admin/procure-to-pay/ @GANTI_USERNAME_FEBRIANA @GANTI_USERNAME_RAMA
+/app/admin/talent-mapping/ @GANTI_USERNAME_SELVI @GANTI_USERNAME_RAMA
+/simulators/oss-perizinan/ @ilmanvl @GANTI_USERNAME_RAMA
+/simulators/ppic/AGENTS.md @GANTI_USERNAME_RAMA
+/simulators/ppic/CLAUDE.md @GANTI_USERNAME_RAMA
+/simulators/legal-contract/ @ilmanvl @GANTI_USERNAME_RAMA
+/simulators/procure-to-pay/ @GANTI_USERNAME_FEBRIANA @GANTI_USERNAME_RAMA
+/simulators/talent-mapping/ @GANTI_USERNAME_SELVI @GANTI_USERNAME_RAMA
+/simulators/payroll/AGENTS.md @GANTI_USERNAME_RAMA
+/simulators/payroll/CLAUDE.md @GANTI_USERNAME_RAMA
+/app/admin/quality-regulatory/ @GANTI_USERNAME_VANYA @GANTI_USERNAME_RAMA
+/simulators/quality-regulatory/ @GANTI_USERNAME_VANYA @GANTI_USERNAME_RAMA
+/simulators/warehouse/AGENTS.md @GANTI_USERNAME_RAMA
+/simulators/warehouse/CLAUDE.md @GANTI_USERNAME_RAMA
+/simulators/dokumen-hse/AGENTS.md @GANTI_USERNAME_RAMA
+/simulators/dokumen-hse/CLAUDE.md @GANTI_USERNAME_RAMA
+/simulators/hris-sandbox/AGENTS.md @GANTI_USERNAME_RAMA
+/simulators/hris-sandbox/CLAUDE.md @GANTI_USERNAME_RAMA
+/simulators/oss-perizinan/AGENTS.md @GANTI_USERNAME_RAMA
+/simulators/oss-perizinan/CLAUDE.md @GANTI_USERNAME_RAMA
+/simulators/legal-contract/AGENTS.md @GANTI_USERNAME_RAMA
+/simulators/legal-contract/CLAUDE.md @GANTI_USERNAME_RAMA
+/simulators/procure-to-pay/AGENTS.md @GANTI_USERNAME_RAMA
+/simulators/procure-to-pay/CLAUDE.md @GANTI_USERNAME_RAMA
+/simulators/talent-mapping/AGENTS.md @GANTI_USERNAME_RAMA
+/simulators/talent-mapping/CLAUDE.md @GANTI_USERNAME_RAMA
+/simulators/quality-regulatory/AGENTS.md @GANTI_USERNAME_RAMA
+/simulators/quality-regulatory/CLAUDE.md @GANTI_USERNAME_RAMA
+
+# File migrasi, berdasarkan awalan tabel
+/supabase/migrations/ @GANTI_USERNAME_RAMA
+/supabase/migrations/*_legal_*.sql @ilmanvl @GANTI_USERNAME_RAMA
+/supabase/migrations/*_ldd_*.sql @ilmanvl @GANTI_USERNAME_RAMA
+/supabase/migrations/*_oss_*.sql @ilmanvl @GANTI_USERNAME_RAMA
+/supabase/migrations/*_ppic_*.sql @GANTI_USERNAME_FEBRIANA @GANTI_USERNAME_RAMA
+/supabase/migrations/*_p2p_*.sql @GANTI_USERNAME_FEBRIANA @GANTI_USERNAME_RAMA
+/supabase/migrations/*_wh_*.sql @GANTI_USERNAME_JIHAN @GANTI_USERNAME_RAMA
+/supabase/migrations/*_payroll_*.sql @GANTI_USERNAME_SELVI @GANTI_USERNAME_RAMA
+/supabase/migrations/*_talent_*.sql @GANTI_USERNAME_SELVI @GANTI_USERNAME_RAMA
+/supabase/migrations/*_hrisbox_*.sql @GANTI_USERNAME_SELVI @GANTI_USERNAME_RAMA
+/supabase/migrations/*_qr_*.sql @GANTI_USERNAME_VANYA @GANTI_USERNAME_RAMA
+/supabase/migrations/*_hse_*.sql @GANTI_USERNAME_VANYA @GANTI_USERNAME_RAMA
+/supabase/migrations/*_shared_*.sql @ilmanvl @GANTI_USERNAME_RAMA
