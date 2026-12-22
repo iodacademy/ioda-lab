@@ -1,0 +1,331 @@
+/* Override hanya sumber font agar tersambung ke next/font/google tanpa mengubah design-tokens.css */
+:root {
+  --font-display: var(--font-montserrat), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--surface-page);
+  color: var(--ink);
+  font: var(--type-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--brand-strong);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.ioda-container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* PageHeader */
+.ioda-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.ioda-page-header__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ioda-page-header__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-overline);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ioda-academy-dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+  background: var(--brand);
+}
+
+.ioda-academy-dot--law { background: var(--academy-law); }
+.ioda-academy-dot--sco { background: var(--academy-sco); }
+.ioda-academy-dot--hcd { background: var(--academy-hcd); }
+.ioda-academy-dot--qar { background: var(--academy-qar); }
+.ioda-academy-dot--hse { background: var(--academy-hse); }
+
+.ioda-page-header__title {
+  margin: 0;
+  font: var(--type-heading-1);
+  color: var(--ink);
+}
+
+.ioda-page-header__case {
+  margin: 0;
+  font: var(--type-body);
+  color: var(--muted);
+}
+
+/* Button */
+.ioda-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font: var(--type-label);
+  cursor: pointer;
+  transition: background var(--motion-fast) ease, color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+}
+
+.ioda-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ioda-btn--sm {
+  padding: var(--space-1) var(--space-3);
+}
+
+.ioda-btn--primary {
+  background: var(--brand);
+  color: var(--surface);
+}
+
+.ioda-btn--primary:hover:not(:disabled) {
+  background: var(--brand-strong);
+  color: var(--surface);
+}
+
+.ioda-btn--secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.ioda-btn--secondary:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--brand-strong);
+}
+
+.ioda-btn--ghost {
+  background: transparent;
+  color: var(--brand);
+}
+
+.ioda-btn--ghost:hover:not(:disabled) {
+  background: var(--brand-tint);
+}
+
+.ioda-btn--danger {
+  background: var(--danger);
+  color: var(--surface);
+}
+
+/* Hanya atur ukuran agar font-family dan font-weight Font Awesome 6 tidak tertimpa */
+.ioda-btn__icon {
+  font-size: 12.5px;
+  line-height: 1;
+}
+
+/* Badge */
+.ioda-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  font: var(--type-caption);
+  white-space: nowrap;
+}
+
+.ioda-badge--neutral { background: var(--surface-sunken); color: var(--muted); }
+.ioda-badge--brand { background: var(--brand-soft); color: var(--brand-deep); }
+.ioda-badge--success { background: var(--success-soft); color: var(--success); }
+.ioda-badge--warning { background: var(--warning-soft); color: var(--warning); }
+.ioda-badge--danger { background: var(--danger-soft); color: var(--danger); }
+.ioda-badge--info { background: var(--info-soft); color: var(--info); }
+.ioda-badge--law { background: var(--academy-law-tint); color: var(--academy-law-text); }
+
+/* Callout */
+.ioda-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  font: var(--type-body);
+}
+
+.ioda-callout--info { background: var(--info-soft); color: var(--ink-2); }
+.ioda-callout--info .ioda-callout__icon { color: var(--info); }
+
+.ioda-callout--warning { background: var(--warning-soft); color: var(--ink-2); }
+.ioda-callout--warning .ioda-callout__icon { color: var(--warning-accent); }
+
+.ioda-callout--success { background: var(--success-soft); color: var(--ink-2); }
+.ioda-callout--success .ioda-callout__icon { color: var(--success); }
+
+.ioda-callout--danger { background: var(--danger-soft); color: var(--ink-2); }
+.ioda-callout--danger .ioda-callout__icon { color: var(--danger); }
+
+.ioda-callout__icon {
+  margin-top: var(--space-1);
+  flex-shrink: 0;
+}
+
+.ioda-callout__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ioda-callout__title {
+  font: var(--type-label);
+  color: var(--ink);
+}
+
+/* StepIndicator */
+.ioda-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ioda-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font: var(--type-label);
+  color: var(--muted);
+  transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease;
+}
+
+.ioda-step--active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+
+.ioda-step--done {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.ioda-step--locked {
+  background: var(--surface-sunken);
+  color: var(--subtle);
+  cursor: not-allowed;
+}
+
+/* Home grid */
+.ioda-section-title {
+  margin: 0;
+  font: var(--type-heading-2);
+  color: var(--ink);
+}
+
+.ioda-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+.ioda-sim-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease;
+}
+
+.ioda-sim-card:hover {
+  background: var(--surface-hover);
+  border-color: var(--brand-light);
+  color: var(--ink);
+}
+
+.ioda-sim-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.ioda-sim-card__academy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-overline);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ioda-sim-card__title {
+  margin: 0;
+  font: var(--type-heading-3);
+  color: var(--ink);
+}
+
+.ioda-sim-card__path {
+  font: var(--type-code);
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
