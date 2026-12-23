@@ -7,7 +7,11 @@ export type BadgeTone =
   | "warning"
   | "danger"
   | "info"
-  | "law";
+  | "law"
+  | "sco"
+  | "hcd"
+  | "qar"
+  | "hse";
 
 export interface BadgeProps {
   tone?: BadgeTone;

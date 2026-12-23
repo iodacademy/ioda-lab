@@ -8,8 +8,15 @@ export const MESSAGE_TYPES = {
 } as const;
 
 export function getStudentCenterOrigin(): string | null {
-  const origin = process.env.NEXT_PUBLIC_STUDENT_CENTER_ORIGIN?.trim();
-  return origin ? origin : null;
+  const raw = process.env.NEXT_PUBLIC_STUDENT_CENTER_ORIGIN?.trim();
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
 }
 
 export function isInIframe(): boolean {
@@ -46,14 +53,28 @@ export function listenLastResult(
 ): () => void {
   if (typeof window === "undefined") return () => {};
   const allowedOrigin = getStudentCenterOrigin();
+  if (!allowedOrigin) return () => {};
 
   const handler = (event: MessageEvent) => {
-    if (!allowedOrigin || event.origin !== allowedOrigin) return;
-    const data = event.data as
-      | { type?: string; payload?: SimulatorResultPayload | null }
-      | undefined;
-    if (data?.type !== MESSAGE_TYPES.LAST_RESULT) return;
-    onReceive(data.payload ?? null);
+    if (event.source !== window.parent || event.origin !== allowedOrigin) {
+      return;
+    }
+    const data: unknown = event.data;
+    if (typeof data !== "object" || data === null || Array.isArray(data)) {
+      return;
+    }
+    const message = data as { type?: unknown; payload?: unknown };
+    if (message.type !== MESSAGE_TYPES.LAST_RESULT) return;
+    if (
+      message.payload !== undefined &&
+      message.payload !== null &&
+      (typeof message.payload !== "object" || Array.isArray(message.payload))
+    ) {
+      return;
+    }
+    onReceive(
+      (message.payload as SimulatorResultPayload | null | undefined) ?? null
+    );
   };
 
   window.addEventListener("message", handler);

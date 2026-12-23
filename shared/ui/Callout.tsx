@@ -17,7 +17,10 @@ export interface CalloutProps {
 
 export function Callout({ tone = "info", title, children }: CalloutProps) {
   return (
-    <div className={`ioda-callout ioda-callout--${tone}`} role="status">
+    <div
+      className={`ioda-callout ioda-callout--${tone}`}
+      role={tone === "danger" ? "alert" : "status"}
+    >
       <i
         className={`${ICON_BY_TONE[tone]} ioda-callout__icon`}
         aria-hidden="true"
