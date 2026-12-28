@@ -89,4 +89,7 @@ Satu pull request untuk satu fitur. Tarik `main` terbaru minimal sekali sehari.
 
 ## Penegak Aturan
 
-File ini panduan untuk AI agent. Yang menegakkan aturan adalah branch `main` yang dikunci, `.github/CODEOWNERS`, dan pemeriksaan CI `cek-kepemilikan`. Pemeriksaan CI menolak pull request yang mengubah file di luar folder milik pembuatnya. Pengecualian hanya dengan label `izin-lintas-folder` yang dipasang Rama.
+File ini panduan untuk AI agent. Yang menegakkan aturan adalah branch `main` yang dikunci, `.github/CODEOWNERS`, dan pemeriksaan CI `cek-kepemilikan`. Pemeriksaan CI menolak pull request yang mengubah file di luar folder milik pembuatnya. Ada dua pengecualian:
+
+1. Label `izin-lintas-folder` yang dipasang Rama.
+2. Akun yang terdaftar di `akunOtomatisasi` pada `ownership.json`. Akun bot atau otomatisasi dilewati dari pemeriksaan kepemilikan folder dan format nama branch, tetapi tetap terikat aturan file migrasi. Akun ini sengaja tidak dimasukkan ke `people` supaya tidak ikut tercantum di `.github/CODEOWNERS` sebagai peninjau wajib.

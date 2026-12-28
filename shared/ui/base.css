@@ -181,6 +181,10 @@ a:hover {
 .ioda-badge--danger { background: var(--danger-soft); color: var(--danger); }
 .ioda-badge--info { background: var(--info-soft); color: var(--info); }
 .ioda-badge--law { background: var(--academy-law-tint); color: var(--academy-law-text); }
+.ioda-badge--sco { background: var(--academy-sco-tint); color: var(--academy-sco-text); }
+.ioda-badge--hcd { background: var(--academy-hcd-tint); color: var(--academy-hcd-text); }
+.ioda-badge--qar { background: var(--academy-qar-tint); color: var(--academy-qar-text); }
+.ioda-badge--hse { background: var(--academy-hse-tint); color: var(--academy-hse-text); }
 
 /* Callout */
 .ioda-callout {
