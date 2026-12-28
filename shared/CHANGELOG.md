@@ -2,6 +2,12 @@
 
 Setiap perubahan di `shared/` dan tabel bersama dicatat di sini, terbaru di atas.
 
+## 2026-12-23
+- `shared/student-center/bridge.ts`: normalisasi `NEXT_PUBLIC_STUDENT_CENTER_ORIGIN` dengan `new URL(...).origin` (hanya `http:`/`https:`), validasi `event.source === window.parent`, dan cek bentuk objek `event.data` serta `payload` di `listenLastResult`.
+- `shared/ui/Badge.tsx` & `shared/ui/base.css`: tambah varian warna academy `sco`, `hcd`, `qar`, dan `hse` memakai token `--academy-*-tint` dan `--academy-*-text`.
+- `shared/ui/Callout.tsx`: gunakan `role="alert"` khusus `tone="danger"` (selainnya tetap `role="status"`) agar pesan error langsung terbaca pembaca layar.
+- Yang perlu disesuaikan di simulator: tidak ada perubahan wajib; simulator bisa langsung memakai varian `tone` academy baru (`sco`, `hcd`, `qar`, `hse`) pada `Badge`.
+
 ## 2026-12-22
 - `shared/ui/`: salin `docs/design-tokens.css` ke `shared/ui/design-tokens.css`, tambah `base.css`, serta komponen dasar peserta (`Button`, `Badge`, `Callout`, `PageHeader`).
 - `shared/simulator/`: tambah helper `createSimulatorStorage` (`localStorage` ber-prefix per simulator), tipe `SimulatorResultPayload` / `SimulatorStepItem`, dan komponen `StepIndicator` multi-page.
