@@ -52,3 +52,9 @@ export function foldersOwnedBy(o, person) {
 export function isPlaceholder(login) {
   return /^GANTI_/.test(login);
 }
+
+// Akun bot atau otomatisasi: boleh membuka pull request tanpa memiliki folder.
+export function isAutomationAccount(o, login) {
+  const l = String(login).toLowerCase().replace(/\[bot\]$/, "");
+  return (o.akunOtomatisasi ?? []).some((a) => String(a).toLowerCase().replace(/\[bot\]$/, "") === l);
+}
