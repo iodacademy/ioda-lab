@@ -76,7 +76,7 @@ Tabel bersama `simulators`, `admin_profiles`, dan `settings` milik Ilma.
 4. Commit kecil dengan pesan berbahasa Indonesia yang diawali nama folder: `payroll: tambah hitung iuran BPJS`.
 5. `git push -u origin <simulator>/<fitur>`, lalu buka pull request ke `main`.
 6. Pemeriksaan CI harus lolos. Jika gagal karena ada file di luar folder sendiri, hapus perubahan itu dari branch.
-7. Kirim URL pratinjau Cloudflare branch itu ke tim QA (Wientyas dan Alfina).
+7. Kirim URL pratinjau Vercel branch itu ke tim QA (Wientyas dan Alfina). Selama pengembangan boleh memakai akun Vercel pribadi; kalau Vercel bermasalah, pakai Netlify.
 8. Setelah QA lolos, Rama meninjau dan menggabungkan pull request.
 
 Satu pull request untuk satu fitur. Tarik `main` terbaru minimal sekali sehari.
