@@ -3,10 +3,12 @@
   "admin": "rama",
   "pemilikBawaan": "rama",
   "labelIzin": "izin-lintas-folder",
+  "$keteranganAkunOtomatisasi": "Akun bot atau otomatisasi yang boleh membuka pull request tanpa memiliki folder. Akun di daftar ini dilewati dari pemeriksaan kepemilikan folder dan format nama branch, tetapi tetap terikat aturan file migrasi. Jangan masukkan akun ini ke people, karena akan ikut tercantum di CODEOWNERS sebagai peninjau wajib.",
+  "akunOtomatisasi": ["iodacademy"],
   "people": {
     "rama": {
       "nama": "Rama (Rohmat Ramadhan)",
-      "github": "GANTI_USERNAME_RAMA"
+      "github": "rohmatramadhan"
     },
     "ilma": {
       "nama": "Ilma Navila",
@@ -14,7 +16,7 @@
     },
     "selvi": {
       "nama": "Selvi Ijayanti",
-      "github": "GANTI_USERNAME_SELVI"
+      "github": "selviijayanti"
     },
     "febriana": {
       "nama": "Febriana Susilowati",
@@ -22,7 +24,7 @@
     },
     "vanya": {
       "nama": "Vanya Intan Amabel Adelia",
-      "github": "GANTI_USERNAME_VANYA"
+      "github": "lizbeth-23"
     },
     "jihan": {
       "nama": "Jihan Kusumawardhani",
