@@ -2,6 +2,11 @@
 
 Setiap perubahan di `shared/` dan tabel bersama dicatat di sini, terbaru di atas.
 
+## [Draft] shared/tabel-bersama — 2026-12-31
+- Menambahkan draf migrasi SQL `20261231010000_shared_tabel_bersama.sql` untuk tabel `simulators`, `admin_profiles`, dan `settings`.
+- Menambahkan RLS dasar dan `GRANT` akses eksplisit.
+- Status: Menunggu konfirmasi skema kolom dari Mas Rama & PIC LD sebelum merge.
+
 ## 2026-12-23
 - `shared/student-center/bridge.ts`: normalisasi `NEXT_PUBLIC_STUDENT_CENTER_ORIGIN` dengan `new URL(...).origin` (hanya `http:`/`https:`), validasi `event.source === window.parent`, dan cek bentuk objek `event.data` serta `payload` di `listenLastResult`.
 - `shared/ui/Badge.tsx` & `shared/ui/base.css`: tambah varian warna academy `sco`, `hcd`, `qar`, dan `hse` memakai token `--academy-*-tint` dan `--academy-*-text`.
