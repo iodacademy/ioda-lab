@@ -263,7 +263,7 @@ export function GuideDrawer({
   onClose,
 }: {
   open: boolean;
-  onRepeatTour?: () => void;
+  onRepeatTour: () => void;
   onClose: () => void;
 }) {
   return (
@@ -284,22 +284,16 @@ export function GuideDrawer({
             </li>
           ))}
         </ol>
-        {onRepeatTour ? (
-          <div>
-            <Button
-              variant="secondary"
-              size="sm"
-              iconClassName="fa-solid fa-play"
-              onClick={onRepeatTour}
-            >
-              Ulangi tur contoh terpandu
-            </Button>
-          </div>
-        ) : (
-          <Callout tone="info" title="Tur contoh terpandu">
-            Fitur ulangi tur interaktif 21 langkah: <strong>Segera tersedia</strong>.
-          </Callout>
-        )}
+        <div>
+          <Button
+            variant="secondary"
+            size="sm"
+            iconClassName="fa-solid fa-play"
+            onClick={onRepeatTour}
+          >
+            Ulangi tur contoh terpandu
+          </Button>
+        </div>
       </div>
     </SideDrawer>
   );

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { PAYROLL_PERIODS } from "../../data/cases";
 import {
+  clearPayrollCaseCache,
   createDefaultCaseState,
   loadPayrollCaseState,
   removePayrollCaseState,
@@ -14,6 +15,7 @@ import {
   getPeriodStatus,
   getProgressSummary,
   loadPayrollMeta,
+  resetPayrollStorageStatus,
   resetSimulationProgress,
   savePayrollMeta,
 } from "../../storage";
@@ -62,11 +64,8 @@ const globalWithWindow = globalThis as unknown as {
   };
 };
 
-globalWithWindow.window = {
-  localStorage: memoryStorage,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-};
+let hadWindow = false;
+let prevWindow: typeof globalWithWindow.window;
 
 function getPeriod(caseId: string): PayrollPeriod {
   const found = PAYROLL_PERIODS.find((item) => item.caseId === caseId);
@@ -83,8 +82,28 @@ const CASE_3_ID = "jan-2027-imn";
 
 describe("QA-24 — Tidak, ulangi periode", () => {
   beforeEach(() => {
+    hadWindow = "window" in globalWithWindow;
+    prevWindow = globalWithWindow.window;
     memoryStorage.clear();
+    globalWithWindow.window = {
+      localStorage: memoryStorage,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+    resetPayrollStorageStatus();
+    clearPayrollCaseCache();
     resetSimulationProgress();
+  });
+
+  afterEach(() => {
+    memoryStorage.clear();
+    resetPayrollStorageStatus();
+    clearPayrollCaseCache();
+    if (hadWindow) {
+      globalWithWindow.window = prevWindow;
+    } else {
+      delete globalWithWindow.window;
+    }
   });
 
   it("mereset progres & status periode saat ini ke open, menjaga periode berikutnya tetap open, dan mengosongkan laporan", () => {

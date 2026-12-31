@@ -16,6 +16,8 @@ import { useCallback, useSyncExternalStore } from "react";
 import { CASE_STORAGE_KEY_PREFIX, SCHEMA_VERSION } from "./constants";
 import {
   payrollStorage,
+  reportStorageWriteResult,
+  subscribePayrollCacheSync,
   subscribePayrollReset,
 } from "./storage";
 import type {
@@ -69,17 +71,20 @@ const caseListeners = new Map<string, Set<() => void>>();
 
 let resetSubscriptionReady = false;
 
+function invalidateAllCaseCache(): void {
+  caseCache.clear();
+  for (const listeners of caseListeners.values()) {
+    for (const listener of listeners) {
+      listener();
+    }
+  }
+}
+
 function ensureResetSubscription(): void {
   if (resetSubscriptionReady) return;
   resetSubscriptionReady = true;
-  subscribePayrollReset(() => {
-    caseCache.clear();
-    for (const listeners of caseListeners.values()) {
-      for (const listener of listeners) {
-        listener();
-      }
-    }
-  });
+  subscribePayrollReset(invalidateAllCaseCache);
+  subscribePayrollCacheSync(invalidateAllCaseCache);
 }
 
 function getStorageKey(caseId: string): string {
@@ -354,7 +359,8 @@ export function savePayrollCaseState(
   };
 
   if (state.caseId !== "demo") {
-    payrollStorage.set(key, next);
+    const persisted = payrollStorage.set(key, next);
+    reportStorageWriteResult(`${payrollStorage.prefix}${key}`, persisted);
   }
 
   caseCache.set(state.caseId, next);

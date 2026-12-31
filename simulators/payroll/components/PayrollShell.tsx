@@ -46,7 +46,12 @@ import { ReportsDrawer } from "./ReportsDrawer";
 import { SideDrawer } from "./SideDrawer";
 import { SlipPreviewModal } from "./SlipPreviewModal";
 import { SopContent } from "./SopContent";
-import { getFirstName, logoutParticipant } from "../storage";
+import {
+  dismissPayrollStorageError,
+  getFirstName,
+  logoutParticipantWithResult,
+  usePayrollStorageStatus,
+} from "../storage";
 import { hasOpenDialog, useDialogFocus } from "./useDialogFocus";
 import styles from "../styles/payroll.module.css";
 
@@ -105,6 +110,7 @@ export function PayrollShell({
     getIsStandaloneClient,
     getIsStandaloneServer
   );
+  const storageStatus = usePayrollStorageStatus();
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [navDrawer, setNavDrawer] = useState<ShellDrawerKind>(null);
@@ -217,7 +223,10 @@ export function PayrollShell({
 
   const handleLogout = (clearProgress: boolean) => {
     setNavDrawer(null);
-    logoutParticipant({ clearProgress });
+    const result = logoutParticipantWithResult({ clearProgress });
+    if (!result.ok) {
+      return;
+    }
     router.push(PAYROLL_ROUTES.entry);
   };
 
@@ -299,6 +308,31 @@ export function PayrollShell({
           Halaman ini sedang dibuka di luar iframe Student Center. Kamu tetap
           dapat berlatih, tetapi hasil latihan tidak dapat disimpan ke Student
           Center dari tab ini.
+        </Callout>
+      ) : null}
+
+      {storageStatus.lastErrorMessage && !storageStatus.dismissed ? (
+        <Callout
+          tone="danger"
+          title={
+            storageStatus.lastErrorReason === "unavailable"
+              ? "Penyimpanan lokal tidak tersedia"
+              : storageStatus.lastErrorReason === "delete_failed"
+                ? "Gagal menghapus progres"
+                : "Gagal menyimpan progres"
+          }
+        >
+          <p className={styles.bodyText}>{storageStatus.lastErrorMessage}</p>
+          <div className={styles.formActions}>
+            <Button
+              variant="ghost"
+              size="sm"
+              iconClassName="fa-solid fa-xmark"
+              onClick={dismissPayrollStorageError}
+            >
+              Tutup pesan
+            </Button>
+          </div>
         </Callout>
       ) : null}
 

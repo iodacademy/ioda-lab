@@ -2,39 +2,88 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Badge, Button, Callout, type BadgeTone } from "@/shared/ui";
+import { loadPayrollCaseState } from "../case-storage";
 import { DEMO_LABELS, PAYROLL_ROUTES } from "../constants";
 import { formatLongDateId } from "../format";
 import {
   getPeriodsWithStatus,
   getProgressSummary,
-  resetSimulationProgress,
+  resetSimulationProgressWithResult,
   usePayrollMeta,
 } from "../storage";
 import type {
-  PayrollPeriodStatus,
+  PayrollCaseState,
   PayrollPeriodWithStatus,
 } from "../types";
 import { PayrollShell } from "./PayrollShell";
 import styles from "../styles/payroll.module.css";
 
-const STATUS_BADGE_MAP: Record<
-  PayrollPeriodStatus,
-  { tone: BadgeTone; icon: string }
-> = {
-  done: { tone: "success", icon: "fa-solid fa-circle-check" },
-  open: { tone: "brand", icon: "fa-solid fa-circle-play" },
-  locked: { tone: "neutral", icon: "fa-solid fa-lock" },
-};
+export interface PayrollRunDisplayStatus {
+  label: string;
+  tone: BadgeTone;
+  icon: string;
+}
 
-function getDisplayStatusLabel(period: PayrollPeriodWithStatus): string {
+/**
+ * Memetakan status tampilan periode pada Payroll Run sesuai PRD 3.1 (baris 209):
+ * - Demo: "Perlu ditinjau" / "Selesai, sudah ditinjau" (tetap).
+ * - Terkunci: "Terkunci" (syarat terbukanya ditampilkan di bawah badge).
+ * - Dipublikasikan (`period.status === "done"` dari `meta.publishedCaseIds`): "Dipublikasikan".
+ * - Terbuka + `caseState.started === true`: "Sedang dikerjakan".
+ * - Terbuka + belum dimulai: "Belum dimulai".
+ *
+ * Catatan blocker: status "Hasil terkirim" tidak ditampilkan karena integrasi
+ * Student Center belum tersedia sehingga belum ada sumber data terverifikasi.
+ */
+export function resolvePayrollRunDisplayStatus(
+  period: PayrollPeriodWithStatus,
+  caseState?: Pick<PayrollCaseState, "started" | "published"> | null
+): PayrollRunDisplayStatus {
+  if (period.status === "locked") {
+    return {
+      label: "Terkunci",
+      tone: "neutral",
+      icon: "fa-solid fa-lock",
+    };
+  }
+
   if (period.kind === "demo") {
     return period.status === "done"
-      ? DEMO_LABELS.statusDone
-      : DEMO_LABELS.statusPending;
+      ? {
+          label: DEMO_LABELS.statusDone,
+          tone: "success",
+          icon: "fa-solid fa-circle-check",
+        }
+      : {
+          label: DEMO_LABELS.statusPending,
+          tone: "brand",
+          icon: "fa-solid fa-circle-play",
+        };
   }
-  return period.statusLabel;
+
+  if (period.status === "done") {
+    return {
+      label: "Dipublikasikan",
+      tone: "success",
+      icon: "fa-solid fa-circle-check",
+    };
+  }
+
+  if (caseState?.started) {
+    return {
+      label: "Sedang dikerjakan",
+      tone: "info",
+      icon: "fa-solid fa-pen-to-square",
+    };
+  }
+
+  return {
+    label: "Belum dimulai",
+    tone: "brand",
+    icon: "fa-solid fa-circle-play",
+  };
 }
 
 function getActionLabel(period: PayrollPeriodWithStatus): string {
@@ -111,7 +160,11 @@ function PayrollRunContent() {
   }, [meta, bukaParam]);
 
   const handleResetProgress = () => {
-    resetSimulationProgress();
+    const result = resetSimulationProgressWithResult();
+    if (!result.ok) {
+      setResetMessage(null);
+      return;
+    }
     handledQueryRef.current = null;
     setSelectedCaseId(null);
     setLockedNotice(null);
@@ -150,6 +203,20 @@ function PayrollRunContent() {
     }
   };
 
+  const periods = useMemo(
+    () => (meta?.participant ? getPeriodsWithStatus(meta) : []),
+    [meta]
+  );
+  const caseStatesById = useMemo(() => {
+    const map = new Map<string, PayrollCaseState>();
+    if (!meta || !meta.participant) return map;
+    for (const period of periods) {
+      if (period.kind === "demo" || period.status !== "open") continue;
+      map.set(period.caseId, loadPayrollCaseState(period.caseId));
+    }
+    return map;
+  }, [meta, periods]);
+
   if (!meta || !meta.participant) {
     return (
       <PayrollShell showWorkspaceNav={false}>
@@ -162,7 +229,6 @@ function PayrollRunContent() {
     );
   }
 
-  const periods = getPeriodsWithStatus(meta);
   const summary = getProgressSummary(meta);
   const selectedPeriod =
     periods.find((item) => item.caseId === selectedCaseId) ?? null;
@@ -284,10 +350,12 @@ function PayrollRunContent() {
           </thead>
           <tbody>
             {periods.map((period) => {
-              const badge = STATUS_BADGE_MAP[period.status];
+              const displayStatus = resolvePayrollRunDisplayStatus(
+                period,
+                caseStatesById.get(period.caseId)
+              );
               const isLocked = period.status === "locked";
               const isSelected = selectedCaseId === period.caseId;
-              const statusLabel = getDisplayStatusLabel(period);
               const actionLabel = getActionLabel(period);
 
               const rowClasses = [
@@ -338,12 +406,12 @@ function PayrollRunContent() {
                   </td>
                   <td>
                     <div className={styles.cellStatus}>
-                      <Badge tone={badge.tone}>
+                      <Badge tone={displayStatus.tone}>
                         <i
-                          className={`${badge.icon} ${styles.statusIcon}`}
+                          className={`${displayStatus.icon} ${styles.statusIcon}`}
                           aria-hidden="true"
                         />
-                        <span>{statusLabel}</span>
+                        <span>{displayStatus.label}</span>
                       </Badge>
                       {isLocked ? (
                         <span className={styles.captionText}>
@@ -398,10 +466,12 @@ function PayrollRunContent() {
       {/* Kartu responsif Payroll Run untuk mobile / tablet (<= 768px) agar aksi selalu terlihat */}
       <div className={styles.runCardList}>
         {periods.map((period) => {
-          const badge = STATUS_BADGE_MAP[period.status];
+          const displayStatus = resolvePayrollRunDisplayStatus(
+            period,
+            caseStatesById.get(period.caseId)
+          );
           const isLocked = period.status === "locked";
           const isSelected = selectedCaseId === period.caseId;
-          const statusLabel = getDisplayStatusLabel(period);
           const actionLabel = getActionLabel(period);
 
           const cardClasses = [
@@ -438,12 +508,12 @@ function PayrollRunContent() {
                     {period.periodLabel} · Tim {period.team}
                   </span>
                 </div>
-                <Badge tone={badge.tone}>
+                <Badge tone={displayStatus.tone}>
                   <i
-                    className={`${badge.icon} ${styles.statusIcon}`}
+                    className={`${displayStatus.icon} ${styles.statusIcon}`}
                     aria-hidden="true"
                   />
-                  <span>{statusLabel}</span>
+                  <span>{displayStatus.label}</span>
                 </Badge>
               </div>
 

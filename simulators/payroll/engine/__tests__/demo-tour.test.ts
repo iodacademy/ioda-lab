@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it } from "node:test";
+import { clearPayrollCaseCache } from "../../case-storage";
 import {
   TARGET_SEARCH_TIMEOUT_MS,
   shouldRetryTargetSearch,
 } from "../../components/DemoTourOverlay";
 import { resolveTourRouteSyncAction } from "../../components/DemoTourProvider";
+import { GuideDrawer } from "../../components/ReadOnlyDataDrawers";
 import { PAYROLL_ROUTES } from "../../constants";
 import {
   DEMO_TOUR_STEPS,
@@ -17,6 +19,7 @@ import {
   applyPublishToMeta,
   createDefaultMeta,
   getPeriodStatus,
+  resetPayrollStorageStatus,
   resetSimulationProgress,
   savePayrollMeta,
 } from "../../storage";
@@ -65,11 +68,8 @@ const globalWithWindow = globalThis as unknown as {
   };
 };
 
-globalWithWindow.window = {
-  localStorage: memoryStorage,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-};
+let hadWindow = false;
+let prevWindow: typeof globalWithWindow.window;
 
 function getPeriod(caseId: string): PayrollPeriod {
   const found = PAYROLL_PERIODS.find((item) => item.caseId === caseId);
@@ -81,8 +81,28 @@ function getPeriod(caseId: string): PayrollPeriod {
 
 describe("PR 4 — Demo Tour Interaktif 21 Langkah", () => {
   beforeEach(() => {
+    hadWindow = "window" in globalWithWindow;
+    prevWindow = globalWithWindow.window;
     memoryStorage.clear();
+    globalWithWindow.window = {
+      localStorage: memoryStorage,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+    resetPayrollStorageStatus();
+    clearPayrollCaseCache();
     resetSimulationProgress();
+  });
+
+  afterEach(() => {
+    memoryStorage.clear();
+    resetPayrollStorageStatus();
+    clearPayrollCaseCache();
+    if (hadWindow) {
+      globalWithWindow.window = prevWindow;
+    } else {
+      delete globalWithWindow.window;
+    }
   });
 
   it("memuat tepat 21 langkah berurutan dengan target selector dan route valid", () => {
@@ -235,5 +255,56 @@ describe("PR 4 — Demo Tour Interaktif 21 Langkah", () => {
       }),
       "close_tour"
     );
+  });
+
+  it("G-40: GuideDrawer selalu menampilkan tombol ulangi tur tanpa fallback 'Segera tersedia'", () => {
+    let repeatCalls = 0;
+    const handleRepeat = () => {
+      repeatCalls += 1;
+    };
+
+    const element = GuideDrawer({
+      open: true,
+      onRepeatTour: handleRepeat,
+      onClose: () => {},
+    });
+
+    const texts: string[] = [];
+    let repeatButtonOnClick: (() => void) | undefined;
+
+    const visit = (node: unknown): void => {
+      if (node === null || node === undefined || typeof node === "boolean") {
+        return;
+      }
+      if (typeof node === "string" || typeof node === "number") {
+        texts.push(String(node));
+        return;
+      }
+      if (Array.isArray(node)) {
+        for (const item of node) visit(item);
+        return;
+      }
+      if (typeof node === "object" && "props" in node) {
+        const props = (node as { props?: Record<string, unknown> }).props;
+        if (!props) return;
+        if (
+          typeof props.children === "string" &&
+          props.children === "Ulangi tur contoh terpandu" &&
+          typeof props.onClick === "function"
+        ) {
+          repeatButtonOnClick = props.onClick as () => void;
+        }
+        visit(props.children);
+      }
+    };
+
+    visit(element);
+
+    const joined = texts.join(" ");
+    assert.equal(joined.includes("Segera tersedia"), false);
+    assert.ok(joined.includes("Ulangi tur contoh terpandu"));
+    assert.equal(typeof repeatButtonOnClick, "function");
+    repeatButtonOnClick?.();
+    assert.equal(repeatCalls, 1);
   });
 });

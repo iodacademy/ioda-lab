@@ -78,7 +78,15 @@ function getIsoMonthIndex(isoDate: string): number {
   return Math.max(0, Math.min(11, (Number(isoDate.slice(5, 7)) || 1) - 1));
 }
 
-function parseDayStartEnd(
+export function formatHourMinutes(totalHours: number): string {
+  const totalMinutes = Math.round(totalHours * 60);
+  const normalizedMinutes = ((totalMinutes % 1440) + 1440) % 1440;
+  const hh = Math.floor(normalizedMinutes / 60);
+  const mm = normalizedMinutes % 60;
+  return `${String(hh).padStart(2, "0")}.${String(mm).padStart(2, "0")}`;
+}
+
+export function parseDayStartEnd(
   dayType: "workday" | "restday" | "holiday",
   hours: number
 ): { start: string; end: string } {
@@ -86,8 +94,8 @@ function parseDayStartEnd(
   const startHour = isOff ? 7 : 17;
   const endHour = startHour + hours + (isOff && hours > 4 ? 1 : 0);
   return {
-    start: `${String(startHour).padStart(2, "0")}.00`,
-    end: `${String(Math.floor(endHour)).padStart(2, "0")}.00`,
+    start: formatHourMinutes(startHour),
+    end: formatHourMinutes(endHour),
   };
 }
 

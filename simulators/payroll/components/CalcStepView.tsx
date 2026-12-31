@@ -15,6 +15,7 @@ import {
   parseAnswerInput,
   recordFieldAttempt,
   shouldShowCalculationDetails,
+  type CheckAnswerOptions,
   type PeriodPayrollSummary,
   type TerCategory,
 } from "../engine";
@@ -38,6 +39,7 @@ export interface CalcStepViewProps {
   model: CalcStepModel;
   summary: PeriodPayrollSummary;
   rupiahTolerance: number;
+  exactCompareDecimals?: number;
   caseState: PayrollCaseState;
   allFieldIdsByEmpAndKey: Map<string, string>;
   attachment: PayrollTicketAttachment | undefined;
@@ -175,6 +177,24 @@ export function evaluateCalcStepSaveReadiness(
   };
 }
 
+export function buildFieldCheckOptions(
+  rupiahTolerance: number,
+  exactCompareDecimals?: number
+): CheckAnswerOptions {
+  if (exactCompareDecimals === undefined) {
+    return { rupiahTolerance };
+  }
+  return { rupiahTolerance, exactCompareDecimals };
+}
+
+export function shouldClearInlineErrorOnChange(
+  kind: CalcFieldSpec["kind"],
+  rawValue: string
+): boolean {
+  const parsed = parseAnswerInput(kind, rawValue);
+  return parsed.ok || parsed.code === "EMPTY";
+}
+
 export function CalcStepView({
   content,
   step,
@@ -183,6 +203,7 @@ export function CalcStepView({
   model,
   summary,
   rupiahTolerance,
+  exactCompareDecimals,
   caseState,
   allFieldIdsByEmpAndKey,
   attachment,
@@ -288,9 +309,12 @@ export function CalcStepView({
       return prev;
     }
 
-    const result = recordFieldAttempt(spec, prev, trimmed, {
-      rupiahTolerance,
-    });
+    const result = recordFieldAttempt(
+      spec,
+      prev,
+      trimmed,
+      buildFieldCheckOptions(rupiahTolerance, exactCompareDecimals)
+    );
 
     if (result.check.status === "invalid") {
       setInlineErrors((cur) => ({
@@ -709,6 +733,20 @@ export function CalcStepView({
                                       ...cur,
                                       [spec.fieldId]: val,
                                     }));
+                                    if (
+                                      inlineErrors[spec.fieldId] &&
+                                      shouldClearInlineErrorOnChange(
+                                        spec.kind,
+                                        val
+                                      )
+                                    ) {
+                                      setInlineErrors((cur) => {
+                                        if (!cur[spec.fieldId]) return cur;
+                                        const copy = { ...cur };
+                                        delete copy[spec.fieldId];
+                                        return copy;
+                                      });
+                                    }
                                   }}
                                   onBlur={(e) => {
                                     if (!locked) {

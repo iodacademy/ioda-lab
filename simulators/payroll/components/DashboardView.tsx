@@ -17,7 +17,7 @@ import {
   getFirstName,
   getPeriodsWithStatus,
   getProgressSummary,
-  resetSimulationProgress,
+  resetSimulationProgressWithResult,
   usePayrollMeta,
 } from "../storage";
 import type {
@@ -108,10 +108,14 @@ export function DashboardView() {
   }, [meta, router]);
 
   const handleResetProgress = () => {
-    resetSimulationProgress();
-    setResetMessage(
-      "Progres simulasi berhasil direset. Identitas peserta kamu tetap tersimpan."
-    );
+    const result = resetSimulationProgressWithResult();
+    if (result.ok) {
+      setResetMessage(
+        "Progres simulasi berhasil direset. Identitas peserta kamu tetap tersimpan."
+      );
+    } else {
+      setResetMessage(null);
+    }
   };
 
   const periods = useMemo(

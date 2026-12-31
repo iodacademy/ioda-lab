@@ -99,6 +99,10 @@ function computeCardPosition(
   return { top, left };
 }
 
+export function canCloseDemoTour(isFirstRun: boolean): boolean {
+  return !isFirstRun;
+}
+
 /**
  * Overlay sorotan (spotlight) dan kartu tooltip untuk Tur contoh terpandu 21 langkah.
  * - Menggunakan token dari `docs/design.md` melalui `payroll.module.css`.
@@ -126,7 +130,7 @@ export function DemoTourOverlay({
 
   const isFirstStep = step.index === 0;
   const isLastStep = step.index === DEMO_TOUR_TOTAL_STEPS - 1;
-  const canClose = !isFirstRun && !isLastStep;
+  const canClose = canCloseDemoTour(isFirstRun);
 
   const isFirstRunRef = useRef(isFirstRun);
   const canCloseRef = useRef(canClose);

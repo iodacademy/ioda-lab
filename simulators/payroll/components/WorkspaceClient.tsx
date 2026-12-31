@@ -13,7 +13,6 @@ import {
 import {
   appendActivityEvents,
   appendInboxMessages,
-  removePayrollCaseState,
   savePayrollCaseState,
   updatePayrollCaseState,
   usePayrollCaseState,
@@ -47,7 +46,8 @@ import {
   applyPublishToMeta,
   applyRepeatPeriodToMeta,
   getPeriodStatus,
-  resetSimulationProgress,
+  repeatPeriodWithResult,
+  resetSimulationProgressWithResult,
   savePayrollMeta,
   usePayrollMeta,
 } from "../storage";
@@ -260,7 +260,10 @@ export function WorkspaceClient({ caseId, stepSlug }: WorkspaceClientProps) {
   );
 
   const handleResetProgress = () => {
-    resetSimulationProgress();
+    const result = resetSimulationProgressWithResult();
+    if (!result.ok) {
+      return;
+    }
     setInboxOpen(false);
     setActivityOpen(false);
     setSopOpen(false);
@@ -686,10 +689,15 @@ export function WorkspaceClient({ caseId, stepSlug }: WorkspaceClientProps) {
 
   const handleRepeatPeriod = () => {
     if (isDemoPeriod) return;
+    const result = repeatPeriodWithResult(
+      caseId,
+      applyRepeatPeriodToMeta(meta, caseId)
+    );
+    if (!result.ok) {
+      return;
+    }
     setSlipPreviewOpen(false);
     setPublishDetail(null);
-    removePayrollCaseState(caseId);
-    savePayrollMeta(applyRepeatPeriodToMeta(meta, caseId));
     router.push(PAYROLL_ROUTES.workspaceStep(caseId, "persiapan"));
   };
 
@@ -774,6 +782,7 @@ export function WorkspaceClient({ caseId, stepSlug }: WorkspaceClientProps) {
           model={activeCalcModel}
           summary={periodResult}
           rupiahTolerance={params.rupiahTolerance}
+          exactCompareDecimals={params.exactCompareDecimals}
           caseState={caseState}
           allFieldIdsByEmpAndKey={allFieldIdsByEmpAndKey}
           attachment={activeAttachment}

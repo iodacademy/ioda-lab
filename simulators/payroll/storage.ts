@@ -30,6 +30,26 @@ export function subscribePayrollReset(listener: () => void): () => void {
   };
 }
 
+const cacheSyncListeners = new Set<() => void>();
+
+/**
+ * Langganan invalidasi cache kasus ketika terjadi kondisi `partialFailure`
+ * (data disk tidak lagi identik dengan cache memori sehingga cache harus dibaca ulang).
+ * Terpisah dari `subscribePayrollReset()` agar tidak disalahartikan sebagai reset berhasil.
+ */
+export function subscribePayrollCacheSync(listener: () => void): () => void {
+  cacheSyncListeners.add(listener);
+  return () => {
+    cacheSyncListeners.delete(listener);
+  };
+}
+
+function notifyCacheSyncListeners(): void {
+  for (const listener of cacheSyncListeners) {
+    listener();
+  }
+}
+
 let cachedMeta: PayrollMetaState | null = null;
 const metaListeners = new Set<() => void>();
 
@@ -37,6 +57,283 @@ function notifyMetaListeners(): void {
   for (const listener of metaListeners) {
     listener();
   }
+}
+
+export type StorageFailureReason =
+  | "unavailable"
+  | "write_failed"
+  | "delete_failed";
+
+export interface PayrollStorageStatus {
+  lastWriteSucceeded: boolean;
+  failedWrites: number;
+  lastErrorKey: string | null;
+  lastErrorReason: StorageFailureReason | null;
+  lastErrorMessage: string | null;
+  dismissed: boolean;
+}
+
+export interface PayrollStorageOperationResult {
+  ok: boolean;
+  meta: PayrollMetaState;
+  failedKeys: string[];
+  rolledBack: boolean;
+  partialFailure: boolean;
+  reason: StorageFailureReason | null;
+}
+
+const DEFAULT_STORAGE_STATUS: PayrollStorageStatus = Object.freeze({
+  lastWriteSucceeded: true,
+  failedWrites: 0,
+  lastErrorKey: null,
+  lastErrorReason: null,
+  lastErrorMessage: null,
+  dismissed: false,
+});
+
+interface FailedStorageEntry {
+  reason: StorageFailureReason;
+  message: string;
+  isPartialFailure: boolean;
+}
+
+let storageStatus: PayrollStorageStatus = DEFAULT_STORAGE_STATUS;
+const failedStorageEntries = new Map<string, FailedStorageEntry>();
+const storageStatusListeners = new Set<() => void>();
+
+function notifyStorageStatusListeners(): void {
+  for (const listener of storageStatusListeners) {
+    listener();
+  }
+}
+
+function getLocalStorageSafely(): Storage | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function detectStorageFailureReason(): StorageFailureReason {
+  return getLocalStorageSafely() ? "write_failed" : "unavailable";
+}
+
+function getStorageFailureMessage(reason: StorageFailureReason): string {
+  if (reason === "unavailable") {
+    return "Penyimpanan lokal (localStorage) tidak tersedia atau diblokir oleh peramban. Progres sementara hanya aktif di memori tab ini dan dapat hilang saat halaman dimuat ulang.";
+  }
+  if (reason === "delete_failed") {
+    return "Gagal menghapus data progres lama dari penyimpanan lokal. Data progres lama dipulihkan dan belum dinyatakan terhapus.";
+  }
+  return "Gagal menyimpan progres ke penyimpanan lokal (kuota penuh atau akses ditolak oleh peramban). Progres terbaru belum tersimpan di perangkat ini; data lama yang sudah tersimpan tidak dihapus.";
+}
+
+function selectActiveFailure(
+  preferredKey: string | null = null
+): { key: string; entry: FailedStorageEntry } | null {
+  if (failedStorageEntries.size === 0) return null;
+
+  // Prioritaskan kegagalan `partialFailure` agar tidak pernah tertimpa error biasa
+  // dari kunci lain selama status parsial masih belum diselesaikan.
+  let latestPartial: { key: string; entry: FailedStorageEntry } | null = null;
+  let latestAny: { key: string; entry: FailedStorageEntry } | null = null;
+  for (const [key, entry] of failedStorageEntries) {
+    latestAny = { key, entry };
+    if (entry.isPartialFailure) {
+      latestPartial = { key, entry };
+    }
+  }
+  if (latestPartial) return latestPartial;
+
+  if (preferredKey !== null) {
+    const preferred = failedStorageEntries.get(preferredKey);
+    if (preferred) {
+      return { key: preferredKey, entry: preferred };
+    }
+  }
+
+  return latestAny;
+}
+
+function upsertFailedStorageEntry(
+  fullKey: string,
+  reason: StorageFailureReason,
+  options?: { message?: string; isPartialFailure?: boolean }
+): void {
+  const existing = failedStorageEntries.get(fullKey);
+  const incomingPartial = Boolean(options?.isPartialFailure);
+  const keepExistingPartial = Boolean(existing?.isPartialFailure && !incomingPartial);
+
+  const entry: FailedStorageEntry = keepExistingPartial && existing
+    ? {
+        reason: existing.reason,
+        message: existing.message,
+        isPartialFailure: true,
+      }
+    : {
+        reason,
+        message: options?.message ?? getStorageFailureMessage(reason),
+        isPartialFailure: incomingPartial,
+      };
+
+  // Hapus lalu masukkan kembali agar urutan insertion selalu menempatkan update terbaru di akhir.
+  failedStorageEntries.delete(fullKey);
+  failedStorageEntries.set(fullKey, entry);
+}
+
+function recordStorageFailure(
+  fullKey: string,
+  reason: StorageFailureReason,
+  options?: { message?: string; isPartialFailure?: boolean }
+): void {
+  upsertFailedStorageEntry(fullKey, reason, options);
+  const active = selectActiveFailure(fullKey);
+  if (!active) return;
+
+  storageStatus = {
+    lastWriteSucceeded: false,
+    failedWrites: storageStatus.failedWrites + 1,
+    lastErrorKey: active.key,
+    lastErrorReason: active.entry.reason,
+    lastErrorMessage: active.entry.message,
+    dismissed: false,
+  };
+  notifyStorageStatusListeners();
+}
+
+function recordStorageFailures(
+  fullKeys: ReadonlyArray<string>,
+  reason: StorageFailureReason,
+  options?: { message?: string; isPartialFailure?: boolean }
+): void {
+  if (fullKeys.length === 0) return;
+  for (const fullKey of fullKeys) {
+    upsertFailedStorageEntry(fullKey, reason, options);
+  }
+  const lastKey = fullKeys[fullKeys.length - 1] ?? null;
+  const active = selectActiveFailure(lastKey);
+  if (!active) return;
+
+  storageStatus = {
+    lastWriteSucceeded: false,
+    failedWrites: storageStatus.failedWrites + 1,
+    lastErrorKey: active.key,
+    lastErrorReason: active.entry.reason,
+    lastErrorMessage: active.entry.message,
+    dismissed: false,
+  };
+  notifyStorageStatusListeners();
+}
+
+function clearResolvedStorageKeys(fullKeys: ReadonlyArray<string>): void {
+  let removedAny = false;
+  for (const fullKey of fullKeys) {
+    if (failedStorageEntries.delete(fullKey)) {
+      removedAny = true;
+    }
+  }
+
+  const active = selectActiveFailure(storageStatus.lastErrorKey);
+  if (active === null) {
+    if (
+      storageStatus.lastWriteSucceeded &&
+      storageStatus.lastErrorKey === null &&
+      storageStatus.lastErrorMessage === null &&
+      !removedAny
+    ) {
+      return;
+    }
+    storageStatus = {
+      ...storageStatus,
+      lastWriteSucceeded: true,
+      lastErrorKey: null,
+      lastErrorReason: null,
+      lastErrorMessage: null,
+      dismissed: false,
+    };
+    notifyStorageStatusListeners();
+    return;
+  }
+
+  if (
+    !storageStatus.lastWriteSucceeded &&
+    storageStatus.lastErrorKey === active.key &&
+    storageStatus.lastErrorReason === active.entry.reason &&
+    storageStatus.lastErrorMessage === active.entry.message &&
+    !removedAny
+  ) {
+    return;
+  }
+
+  storageStatus = {
+    ...storageStatus,
+    lastWriteSucceeded: false,
+    lastErrorKey: active.key,
+    lastErrorReason: active.entry.reason,
+    lastErrorMessage: active.entry.message,
+  };
+  notifyStorageStatusListeners();
+}
+
+/**
+ * Mencatat hasil penyimpanan `payrollStorage.set()` ke status reaktif lokal Payroll.
+ * - Tidak pernah menganggap kegagalan (`ok === false`) sebagai keberhasilan.
+ * - Melacak kunci yang gagal agar pesan peringatan tidak hilang prematur sebelum
+ *   seluruh kunci yang gagal berhasil ditulis ulang atau dibersihkan.
+ */
+export function reportStorageWriteResult(fullKey: string, ok: boolean): void {
+  if (ok) {
+    clearResolvedStorageKeys([fullKey]);
+    return;
+  }
+  recordStorageFailure(fullKey, detectStorageFailureReason());
+}
+
+export function getPayrollStorageStatus(): PayrollStorageStatus {
+  return storageStatus;
+}
+
+export function getLastStorageWriteOk(): boolean {
+  return storageStatus.lastWriteSucceeded;
+}
+
+export function dismissPayrollStorageError(): void {
+  if (storageStatus.dismissed) return;
+  storageStatus = {
+    ...storageStatus,
+    dismissed: true,
+  };
+  notifyStorageStatusListeners();
+}
+
+export function resetPayrollStorageStatus(): void {
+  failedStorageEntries.clear();
+  storageStatus = DEFAULT_STORAGE_STATUS;
+  notifyStorageStatusListeners();
+}
+
+function subscribePayrollStorageStatus(listener: () => void): () => void {
+  storageStatusListeners.add(listener);
+  return () => {
+    storageStatusListeners.delete(listener);
+  };
+}
+
+function getPayrollStorageStatusServerSnapshot(): PayrollStorageStatus {
+  return DEFAULT_STORAGE_STATUS;
+}
+
+/**
+ * Hook SSR-safe untuk memantau kegagalan penulisan localStorage di seluruh halaman Payroll.
+ */
+export function usePayrollStorageStatus(): PayrollStorageStatus {
+  return useSyncExternalStore(
+    subscribePayrollStorageStatus,
+    getPayrollStorageStatus,
+    getPayrollStorageStatusServerSnapshot
+  );
 }
 
 const STATUS_LABELS: Record<PayrollPeriodStatus, string> = {
@@ -110,7 +407,8 @@ export function savePayrollMeta(meta: PayrollMetaState): PayrollMetaState {
     schemaVersion: SCHEMA_VERSION,
     updatedAt: new Date().toISOString(),
   };
-  payrollStorage.set(META_STORAGE_KEY, next);
+  const persisted = payrollStorage.set(META_STORAGE_KEY, next);
+  reportStorageWriteResult(FULL_META_KEY, persisted);
   cachedMeta = next;
   notifyMetaListeners();
   return next;
@@ -173,13 +471,296 @@ export function saveParticipant(participant: Participant): PayrollMetaState {
   });
 }
 
-function clearPayrollCaseKeys(): void {
-  for (const period of PAYROLL_PERIODS) {
-    payrollStorage.remove(`${CASE_STORAGE_KEY_PREFIX}${period.caseId}`);
+interface CaseSnapshotEntry {
+  key: string;
+  fullKey: string;
+  raw: string;
+}
+
+function getPayrollCaseKeyEntries(): Array<{ key: string; fullKey: string }> {
+  return PAYROLL_PERIODS.map((period) => {
+    const key = `${CASE_STORAGE_KEY_PREFIX}${period.caseId}`;
+    return {
+      key,
+      fullKey: `${payrollStorage.prefix}${key}`,
+    };
+  });
+}
+
+function clearPayrollCaseKeys(
+  storage: Storage,
+  targetEntries: ReadonlyArray<{ key: string; fullKey: string }>
+): {
+  deletedEntries: CaseSnapshotEntry[];
+  failedKeys: string[];
+  reason: StorageFailureReason | null;
+} {
+  const deletedEntries: CaseSnapshotEntry[] = [];
+  const failedKeys: string[] = [];
+  let failureReason: StorageFailureReason | null = null;
+
+  for (const { key, fullKey } of targetEntries) {
+    let previousRaw: string | null = null;
+    try {
+      previousRaw = storage.getItem(fullKey);
+    } catch {
+      failedKeys.push(fullKey);
+      failureReason = "unavailable";
+      continue;
+    }
+
+    // Gunakan helper shared untuk menghapus; karena `remove()` mengembalikan void
+    // dan menelan error, verifikasi keberadaan kunci lewat `getItem()`.
+    payrollStorage.remove(key);
+
+    try {
+      if (storage.getItem(fullKey) !== null) {
+        failedKeys.push(fullKey);
+        if (failureReason === null) {
+          failureReason = "delete_failed";
+        }
+      } else if (previousRaw !== null) {
+        deletedEntries.push({ key, fullKey, raw: previousRaw });
+      }
+    } catch {
+      failedKeys.push(fullKey);
+      failureReason = "unavailable";
+    }
   }
-  for (const listener of resetListeners) {
-    listener();
+
+  return {
+    deletedEntries,
+    failedKeys,
+    reason: failureReason,
+  };
+}
+
+function executeProgressReset(
+  nextMeta: PayrollMetaState,
+  currentMeta: PayrollMetaState,
+  targetEntries: ReadonlyArray<{ key: string; fullKey: string }> = getPayrollCaseKeyEntries(),
+  options: { mode?: "reset" | "repeat" } = {}
+): PayrollStorageOperationResult {
+  const mode = options.mode ?? "reset";
+  const storage = getLocalStorageSafely();
+  if (!storage) {
+    recordStorageFailure(FULL_META_KEY, "unavailable");
+    return {
+      ok: false,
+      meta: currentMeta,
+      failedKeys: [FULL_META_KEY],
+      rolledBack: false,
+      partialFailure: false,
+      reason: "unavailable",
+    };
   }
+
+  // Snapshot metadata lama sebelum menulis apa pun agar rollback best-effort bisa dicoba.
+  let previousMetaRaw: string | null = null;
+  try {
+    previousMetaRaw = storage.getItem(FULL_META_KEY);
+  } catch {
+    recordStorageFailure(FULL_META_KEY, "unavailable");
+    return {
+      ok: false,
+      meta: currentMeta,
+      failedKeys: [FULL_META_KEY],
+      rolledBack: false,
+      partialFailure: false,
+      reason: "unavailable",
+    };
+  }
+
+  const normalizedNext: PayrollMetaState = {
+    ...nextMeta,
+    schemaVersion: SCHEMA_VERSION,
+    updatedAt: new Date().toISOString(),
+  };
+
+  // Tulis metadata terlebih dahulu: jika gagal, tidak ada key kasus yang dihapus.
+  const metaPersisted = payrollStorage.set(META_STORAGE_KEY, normalizedNext);
+  if (!metaPersisted) {
+    const reason = detectStorageFailureReason();
+    recordStorageFailure(FULL_META_KEY, reason);
+    return {
+      ok: false,
+      meta: currentMeta,
+      failedKeys: [FULL_META_KEY],
+      rolledBack: false,
+      partialFailure: false,
+      reason,
+    };
+  }
+
+  // Hapus key kasus target dengan verifikasi baca ulang.
+  const { deletedEntries, failedKeys, reason } = clearPayrollCaseKeys(
+    storage,
+    targetEntries
+  );
+
+  if (failedKeys.length > 0) {
+    const rollbackFailedKeys: string[] = [];
+
+    // Rollback best-effort untuk key kasus yang sudah terhapus terlebih dahulu.
+    for (const entry of deletedEntries) {
+      try {
+        storage.setItem(entry.fullKey, entry.raw);
+        if (storage.getItem(entry.fullKey) !== entry.raw) {
+          rollbackFailedKeys.push(entry.fullKey);
+        }
+      } catch {
+        rollbackFailedKeys.push(entry.fullKey);
+      }
+    }
+
+    // Rollback best-effort metadata lama.
+    try {
+      if (previousMetaRaw === null) {
+        payrollStorage.remove(META_STORAGE_KEY);
+        if (storage.getItem(FULL_META_KEY) !== null) {
+          rollbackFailedKeys.push(FULL_META_KEY);
+        }
+      } else {
+        storage.setItem(FULL_META_KEY, previousMetaRaw);
+        if (storage.getItem(FULL_META_KEY) !== previousMetaRaw) {
+          rollbackFailedKeys.push(FULL_META_KEY);
+        }
+      }
+    } catch {
+      rollbackFailedKeys.push(FULL_META_KEY);
+    }
+
+    const effectiveReason = reason ?? "delete_failed";
+    const partialFailure = rollbackFailedKeys.length > 0;
+    const message = partialFailure
+      ? "Sebagian data progres gagal dihapus atau dipulihkan di penyimpanan lokal. Periksa kembali status periode dan coba muat ulang halaman."
+      : effectiveReason === "unavailable"
+        ? getStorageFailureMessage("unavailable")
+        : getStorageFailureMessage("delete_failed");
+
+    const allFailedKeys = Array.from(
+      new Set([...failedKeys, ...rollbackFailedKeys])
+    );
+    recordStorageFailures(allFailedKeys, effectiveReason, {
+      message,
+      isPartialFailure: partialFailure,
+    });
+
+    if (partialFailure) {
+      const actualMeta = loadPayrollMeta();
+      cachedMeta = actualMeta;
+      // Invalidasi cache kasus agar usePayrollCaseState() & updatePayrollCaseState()
+      // membaca kondisi aktual di localStorage dan tidak mengalami split-brain.
+      notifyCacheSyncListeners();
+      notifyMetaListeners();
+      return {
+        ok: false,
+        meta: actualMeta,
+        failedKeys: allFailedKeys,
+        rolledBack: false,
+        partialFailure: true,
+        reason: effectiveReason,
+      };
+    }
+
+    return {
+      ok: false,
+      meta: currentMeta,
+      failedKeys: allFailedKeys,
+      rolledBack: true,
+      partialFailure: false,
+      reason: effectiveReason,
+    };
+  }
+
+  // Semua penghapusan key kasus dan penulisan metadata terkonfirmasi berhasil.
+  // Bersihkan status error lebih dulu agar listener yang membaca status secara sinkron
+  // langsung melihat status terbaru.
+  const resolvedKeys = [
+    FULL_META_KEY,
+    ...targetEntries.map((entry) => entry.fullKey),
+  ];
+  clearResolvedStorageKeys(resolvedKeys);
+
+  cachedMeta = normalizedNext;
+  notifyMetaListeners();
+  if (mode === "reset") {
+    for (const listener of resetListeners) {
+      listener();
+    }
+  } else {
+    // Pada ulangi satu periode, cukup invalidasi cache kasus tanpa memicu reset penuh
+    // (yang juga akan mereset state DemoTourProvider).
+    notifyCacheSyncListeners();
+  }
+
+  return {
+    ok: true,
+    meta: normalizedNext,
+    failedKeys: [],
+    rolledBack: false,
+    partialFailure: false,
+    reason: null,
+  };
+}
+
+/**
+ * Mengulangi satu periode secara aman dengan pola G-43:
+ * - Cek ketersediaan `localStorage` dan snapshot metadata lama.
+ * - Tulis metadata baru lebih dulu agar gagal tulis tidak menghapus progres kasus.
+ * - Hapus `payroll:case:<caseId>` dengan verifikasi baca ulang; bila gagal, lakukan
+ *   rollback best-effort, catat error per-key, dan bedakan rollback berhasil vs partial failure.
+ * - Hanya menyinkronkan `caseCache` (bukan `resetListeners` penuh) agar tidak memengaruhi
+ *   state global seperti DemoTourProvider.
+ */
+export function repeatPeriodWithResult(
+  caseId: string,
+  nextMeta: PayrollMetaState
+): PayrollStorageOperationResult {
+  const trimmed = caseId.trim();
+  if (!trimmed) {
+    throw new RangeError("caseId tidak boleh kosong untuk mengulang periode.");
+  }
+  const current = loadPayrollMeta();
+  if (trimmed === "demo") {
+    return {
+      ok: false,
+      meta: current,
+      failedKeys: [],
+      rolledBack: false,
+      partialFailure: false,
+      reason: null,
+    };
+  }
+  const key = `${CASE_STORAGE_KEY_PREFIX}${trimmed}`;
+  const fullKey = `${payrollStorage.prefix}${key}`;
+  return executeProgressReset(nextMeta, current, [{ key, fullKey }], {
+    mode: "repeat",
+  });
+}
+
+/**
+ * Reset progres simulasi dengan hasil eksplisit.
+ * Identitas peserta (nama, program, kelas) tetap dipertahankan sesuai PRD revisi 3.1.
+ * Menulis metadata reset terlebih dahulu lalu memverifikasi penghapusan seluruh
+ * `payroll:case:*`; bila ada kegagalan, melakukan rollback best-effort dan tidak
+ * pernah menyatakan reset berhasil.
+ */
+export function resetSimulationProgressWithResult(): PayrollStorageOperationResult {
+  const current = loadPayrollMeta();
+  return executeProgressReset(
+    {
+      schemaVersion: SCHEMA_VERSION,
+      participant: current.participant,
+      demoReviewed: false,
+      publishedCaseIds: [],
+      unlockedCaseIds: [],
+      submittedCaseIds: [],
+      lastCaseId: null,
+      updatedAt: new Date().toISOString(),
+    },
+    current
+  );
 }
 
 /**
@@ -188,18 +769,57 @@ function clearPayrollCaseKeys(): void {
  * Key progres per kasus (payroll:case:*) juga dibersihkan jika kelak sudah tersimpan.
  */
 export function resetSimulationProgress(): PayrollMetaState {
+  return resetSimulationProgressWithResult().meta;
+}
+
+/**
+ * Mengeluarkan peserta aktif dari sesi lokal (`participant = null`) dengan hasil eksplisit.
+ * - `clearProgress: false` (bawaan): hanya menghapus identitas sesi; seluruh progres
+ *   periode (`payroll:case:*` dan status di `payroll:meta`) tetap tersimpan.
+ * - `clearProgress: true`: menghapus seluruh progres simulasi ber-prefix `payroll:`
+ *   secara aman (tulis metadata dulu, verifikasi hapus, rollback best-effort bila gagal)
+ *   sekaligus mengosongkan `participant`.
+ * Tidak menyentuh data simulator lain atau key di luar namespace `payroll:`.
+ */
+export function logoutParticipantWithResult(
+  options: { clearProgress?: boolean } = {}
+): PayrollStorageOperationResult {
   const current = loadPayrollMeta();
-  clearPayrollCaseKeys();
-  return savePayrollMeta({
+  if (options.clearProgress) {
+    return executeProgressReset(createDefaultMeta(), current);
+  }
+
+  const nextMeta: PayrollMetaState = {
+    ...current,
+    participant: null,
     schemaVersion: SCHEMA_VERSION,
-    participant: current.participant,
-    demoReviewed: false,
-    publishedCaseIds: [],
-    unlockedCaseIds: [],
-    submittedCaseIds: [],
-    lastCaseId: null,
     updatedAt: new Date().toISOString(),
-  });
+  };
+  const persisted = payrollStorage.set(META_STORAGE_KEY, nextMeta);
+  if (!persisted) {
+    const reason = detectStorageFailureReason();
+    recordStorageFailure(FULL_META_KEY, reason);
+    return {
+      ok: false,
+      meta: current,
+      failedKeys: [FULL_META_KEY],
+      rolledBack: false,
+      partialFailure: false,
+      reason,
+    };
+  }
+
+  clearResolvedStorageKeys([FULL_META_KEY]);
+  cachedMeta = nextMeta;
+  notifyMetaListeners();
+  return {
+    ok: true,
+    meta: nextMeta,
+    failedKeys: [],
+    rolledBack: false,
+    partialFailure: false,
+    reason: null,
+  };
 }
 
 /**
@@ -213,16 +833,7 @@ export function resetSimulationProgress(): PayrollMetaState {
 export function logoutParticipant(
   options: { clearProgress?: boolean } = {}
 ): PayrollMetaState {
-  if (options.clearProgress) {
-    clearPayrollCaseKeys();
-    return savePayrollMeta(createDefaultMeta());
-  }
-
-  const current = loadPayrollMeta();
-  return savePayrollMeta({
-    ...current,
-    participant: null,
-  });
+  return logoutParticipantWithResult(options).meta;
 }
 
 function getNextCaseId(

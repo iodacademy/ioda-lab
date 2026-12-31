@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { PAYROLL_ROUTES } from "../../constants";
 import { PAYROLL_PERIODS } from "../../data/cases";
 import {
+  clearPayrollCaseCache,
   createDefaultCaseState,
   loadPayrollCaseState,
   savePayrollCaseState,
@@ -12,6 +13,7 @@ import {
   createDefaultMeta,
   getPeriodStatus,
   loadPayrollMeta,
+  resetPayrollStorageStatus,
   resetSimulationProgress,
   savePayrollMeta,
 } from "../../storage";
@@ -60,11 +62,8 @@ const globalWithWindow = globalThis as unknown as {
   };
 };
 
-globalWithWindow.window = {
-  localStorage: memoryStorage,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-};
+let hadWindow = false;
+let prevWindow: typeof globalWithWindow.window;
 
 function getPeriod(caseId: string): PayrollPeriod {
   const found = PAYROLL_PERIODS.find((item) => item.caseId === caseId);
@@ -80,8 +79,28 @@ const CASE_2_ID = "des-2026-imn";
 
 describe("Transisi akhir Demo ke Kasus 1 (PRD 3.1 & Prototype v6)", () => {
   beforeEach(() => {
+    hadWindow = "window" in globalWithWindow;
+    prevWindow = globalWithWindow.window;
     memoryStorage.clear();
+    globalWithWindow.window = {
+      localStorage: memoryStorage,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+    resetPayrollStorageStatus();
+    clearPayrollCaseCache();
     resetSimulationProgress();
+  });
+
+  afterEach(() => {
+    memoryStorage.clear();
+    resetPayrollStorageStatus();
+    clearPayrollCaseCache();
+    if (hadWindow) {
+      globalWithWindow.window = prevWindow;
+    } else {
+      delete globalWithWindow.window;
+    }
   });
 
   it("menandai demoReviewed = true, membuka Kasus 1, tidak menulis payroll:case:demo, dan mengarah ke Persiapan Kasus 1", () => {

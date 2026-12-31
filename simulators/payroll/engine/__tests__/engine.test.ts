@@ -10,8 +10,8 @@
  * Catatan penting:
  * - Pengujian toleransi produksi (±Rp5 untuk Angka rupiah, 0 untuk Bilangan persis
  *   dan Persen persis) dipisahkan secara tegas dari pengujian strict (`rupiahTolerance: 0`).
- * - Seluruh 256 kunci jawaban diambil dari fixture `excel-reference.ts` yang diekstrak
- *   langsung dari "Data Acuan Simulator Payroll v6 (6 periode latihan) .xlsx".
+ * - Seluruh 256 kunci jawaban diambil dari fixture `excel-reference.ts` yang mengacu
+ *   pada "Data Acuan Simulator Payroll v6.1 (update catatan web developer, 28 Des 2026)".
  */
 
 import assert from "node:assert/strict";
