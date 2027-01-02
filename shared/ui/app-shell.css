@@ -1,0 +1,575 @@
+/* Gaya khusus kerangka admin, TextField, SideNav, AppShell, halaman login admin,
+   dan tabel dasar daftar simulator. Semua nilai warna, huruf, jarak, radius,
+   bayangan, dan gerak memakai token dari shared/ui/design-tokens.css. */
+
+/* TextField */
+.ioda-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ioda-field__label {
+  font: var(--type-label);
+  color: var(--ink);
+}
+
+.ioda-field__input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--type-body);
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
+    background var(--motion-fast) ease;
+}
+
+.ioda-field__input::placeholder {
+  color: var(--subtle);
+}
+
+.ioda-field__input:hover:not(:disabled) {
+  border-color: var(--faint);
+}
+
+.ioda-field__input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: var(--shadow-focus);
+}
+
+.ioda-field__input:disabled {
+  background: var(--surface-sunken);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.ioda-field__input--error {
+  border-color: var(--danger);
+}
+
+.ioda-field__input--error:hover:not(:disabled),
+.ioda-field__input--error:focus {
+  border-color: var(--danger);
+}
+
+.ioda-field__hint {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--muted);
+}
+
+.ioda-field__error {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--type-caption);
+  color: var(--danger);
+}
+
+.ioda-field__error-icon {
+  font-size: 1em;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* AppShell */
+.ioda-app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--surface-page);
+}
+
+.ioda-app-shell__main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-6);
+}
+
+.ioda-app-shell__content {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* SideNav (putih, gaya Super Admin) */
+.ioda-sidenav {
+  width: 268px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.ioda-sidenav__mobile-bar {
+  display: none;
+}
+
+.ioda-sidenav__desktop-brand {
+  padding: var(--space-5);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.ioda-sidenav__brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+}
+
+.ioda-sidenav__brand-link:hover {
+  color: var(--ink);
+}
+
+.ioda-sidenav__brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--brand);
+  color: var(--surface);
+  flex-shrink: 0;
+}
+
+.ioda-sidenav__brand-icon {
+  font-size: 1em;
+  line-height: 1;
+}
+
+.ioda-sidenav__brand-wordmark {
+  font: var(--type-heading-2);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ioda-sidenav__panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ioda-sidenav__nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.ioda-sidenav__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ioda-sidenav__section-label {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-1);
+  font: var(--type-overline);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ioda-sidenav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ioda-sidenav__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-6);
+  border-radius: var(--radius-sm);
+  font: var(--type-body);
+  color: var(--ink-2);
+  transition:
+    background var(--motion-fast) ease,
+    color var(--motion-fast) ease;
+}
+
+.ioda-sidenav__link:hover {
+  background: var(--surface-hover);
+  color: var(--brand-strong);
+}
+
+.ioda-sidenav__link--active {
+  background: var(--brand-tint);
+  color: var(--brand-deep);
+  font: var(--type-label);
+}
+
+.ioda-sidenav__link--active:hover {
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+
+/* Bar pil vertikal 6 px di sisi kiri dalam, berjarak 8 px dari tepi */
+.ioda-sidenav__link--active::before {
+  content: "";
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-2);
+  bottom: var(--space-2);
+  width: var(--radius-xs);
+  border-radius: var(--radius-pill);
+  background: var(--brand);
+}
+
+.ioda-sidenav__icon {
+  font-size: 1em;
+  line-height: 1;
+  width: var(--space-4);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.ioda-sidenav__link-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ioda-sidenav__empty {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  font: var(--type-caption);
+  color: var(--muted);
+}
+
+.ioda-sidenav__footer {
+  padding: var(--space-4);
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ioda-sidenav__account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ioda-sidenav__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  flex-shrink: 0;
+}
+
+.ioda-sidenav__avatar-icon {
+  font-size: 1em;
+  line-height: 1;
+}
+
+.ioda-sidenav__account-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ioda-sidenav__account-name {
+  font: var(--type-label);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ioda-sidenav__account-caption {
+  font: var(--type-caption);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ioda-sidenav__footer-action form {
+  margin: 0;
+}
+
+.ioda-sidenav__footer-action .ioda-btn {
+  width: 100%;
+}
+
+/* Halaman login admin */
+.ioda-auth-page {
+  min-height: 100vh;
+  background: var(--surface-page);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+}
+
+.ioda-auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.ioda-auth-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ioda-auth-title {
+  margin: 0;
+  font: var(--type-heading-1);
+  color: var(--ink);
+}
+
+.ioda-auth-subtitle {
+  margin: 0;
+  font: var(--type-body);
+  color: var(--muted);
+}
+
+.ioda-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ioda-auth-submit {
+  width: 100%;
+}
+
+.ioda-auth-callout-action {
+  margin-top: var(--space-2);
+}
+
+.ioda-auth-footer {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.ioda-auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-label);
+  color: var(--brand);
+}
+
+.ioda-auth-back-link:hover {
+  color: var(--brand-strong);
+}
+
+/* Tabel dasar daftar simulator admin */
+.ioda-table-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.ioda-table-scroll {
+  overflow-x: auto;
+}
+
+.ioda-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.ioda-table thead th {
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-sunken);
+  border-bottom: 1px solid var(--line);
+  font: var(--type-overline);
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ioda-table tbody td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line-soft);
+  font: var(--type-body);
+  color: var(--ink-2);
+  vertical-align: middle;
+}
+
+.ioda-table tbody tr {
+  transition: background var(--motion-fast) ease;
+}
+
+.ioda-table tbody tr:hover {
+  background: var(--surface-hover);
+}
+
+.ioda-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ioda-table__sim {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ioda-table__sim-name {
+  font: var(--type-label);
+  color: var(--ink);
+}
+
+.ioda-table__sim-url {
+  font: var(--type-code);
+  color: var(--muted);
+}
+
+.ioda-table__academy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+}
+
+.ioda-table__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* Tampilan kosong dan status blokir akses */
+.ioda-empty-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-8) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+}
+
+.ioda-empty-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+
+.ioda-empty-card__icon--warning {
+  background: var(--warning-soft);
+  color: var(--warning-accent);
+}
+
+.ioda-empty-card__title {
+  margin: 0;
+  font: var(--type-heading-2);
+  color: var(--ink);
+}
+
+.ioda-empty-card__desc {
+  margin: 0;
+  max-width: 520px;
+  font: var(--type-body);
+  color: var(--muted);
+}
+
+.ioda-empty-card__action {
+  margin-top: var(--space-2);
+}
+
+/* Responsif untuk layar sempit */
+@media (max-width: 860px) {
+  .ioda-app-shell {
+    flex-direction: column;
+  }
+
+  .ioda-app-shell__main {
+    padding: var(--space-4);
+  }
+
+  .ioda-sidenav {
+    width: 100%;
+    height: auto;
+    position: sticky;
+    top: 0;
+    z-index: var(--z-popover);
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ioda-sidenav__mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface);
+  }
+
+  .ioda-sidenav__desktop-brand {
+    display: none;
+  }
+
+  .ioda-sidenav__panel {
+    display: none;
+    border-top: 1px solid var(--line-soft);
+    max-height: calc(100vh - var(--space-10) - var(--space-6));
+    overflow-y: auto;
+  }
+
+  .ioda-sidenav__panel--open {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ioda-field__input,
+  .ioda-sidenav__link,
+  .ioda-table tbody tr {
+    transition-duration: 0.01ms !important;
+  }
+}
