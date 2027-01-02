@@ -2,6 +2,12 @@
 
 Setiap perubahan di `shared/` dan tabel bersama dicatat di sini, terbaru di atas.
 
+## 2027-01-02
+- `shared/supabase/`: tambah pembaca konfigurasi env yang aman (`config.ts`), tipe tabel bersama (`SimulatorRecord`, `AdminProfileRecord`, `SettingRecord`) beserta katalog 11 data contoh simulator (`types.ts`, menunggu finalisasi Draft PR #8), klien browser & server memakai `@supabase/ssr` (`client.ts`, `server.ts`), serta helper autentikasi `getCurrentAdmin`, `requireAdmin`, dan `getAccessibleSimulators` memakai `supabase.auth.getUser()` (`auth.ts`, diekspor lewat `index.ts`).
+- `shared/ui/`: tambah komponen `TextField`, `SideNav`, `AppShell`, dan stylesheet khusus `app-shell.css` memakai token `design-tokens.css` tanpa mengubah `base.css`; diekspor lewat `shared/ui/index.ts`.
+- `app/admin/` & `.env.example`: tambah halaman `/admin/login` dan `/admin`, kerangka `app/admin/layout.tsx`, Server Actions `signInAdmin`/`signOutAdmin` di `app/admin/actions.ts`, serta placeholder `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` di `.env.example`.
+- Yang perlu disesuaikan di simulator: tidak ada perubahan wajib; halaman `/admin/<simulator>` nanti dapat memakai `requireAdmin("/<simulator>")`, `AppShell`, `SideNav`, dan `TextField` dari `@/shared/supabase` dan `@/shared/ui`.
+
 ## 2026-12-23
 - `shared/student-center/bridge.ts`: normalisasi `NEXT_PUBLIC_STUDENT_CENTER_ORIGIN` dengan `new URL(...).origin` (hanya `http:`/`https:`), validasi `event.source === window.parent`, dan cek bentuk objek `event.data` serta `payload` di `listenLastResult`.
 - `shared/ui/Badge.tsx` & `shared/ui/base.css`: tambah varian warna academy `sco`, `hcd`, `qar`, dan `hse` memakai token `--academy-*-tint` dan `--academy-*-text`.
